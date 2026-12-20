@@ -1,13 +1,17 @@
 {
   "name": "dt-client",
-  "version": "1.0.0",
-  "description": "DT Client - Minecraft PvP and Performance Launcher",
+  "version": "1.1.0",
+  "description": "DT Client - Minecraft Java PvP Launcher",
   "main": "main.js",
   "author": "DT Client",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "3.18.2",
+    "msmc": "5.0.5"
   },
   "devDependencies": {
     "electron": "^35.1.5",
@@ -18,13 +22,8 @@
     "productName": "DT Client",
     "directories": { "output": "release" },
     "files": [
-      "main.js",
-      "index.html",
-      "style.css",
-      "renderer.js",
-      "preload.js",
-      "dt-client-logo.png",
-      "assets/**/*"
+      "main.js", "index.html", "style.css", "renderer.js", "preload.js",
+      "dt-client-logo.png", "assets/**/*", "node_modules/**/*"
     ],
     "win": { "target": "nsis" },
     "nsis": {
