@@ -1,131 +1,90 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111713">
   <title>DT CLIENT</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <div class="app">
-
   <aside class="sidebar">
-    <div class="brand">
-      <img src="dt-client-logo.png" alt="DT Client Logo">
-    </div>
-
+    <div class="brand"><img src="dt-client-logo.png" alt="DT CLIENT"></div>
+    <div class="side-caption">LIBRARY</div>
     <nav class="navigation">
-      <button class="nav-item active" data-page="home">
-        <span>⌂</span> Home
-      </button>
-      <button class="nav-item" data-page="mods">
-        <span>▦</span> Mods
-      </button>
-      <button class="nav-item" data-page="accounts">
-        <span>♙</span> Accounts
-      </button>
-      <button class="nav-item" data-page="settings">
-        <span>⚙</span> Settings
-      </button>
-      <button class="nav-item" data-page="about">
-        <span>ⓘ</span> About
-      </button>
+      <button class="nav-item active" data-page="home"><span>⌂</span> Home</button>
+      <button class="nav-item" data-page="accounts"><span>♙</span> Accounts</button>
+      <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
+      <button class="nav-item" data-page="about"><span>ⓘ</span> About</button>
     </nav>
-
-    <div class="sidebar-footer">
-      <div class="footer-logo">DT</div>
-      <strong>DT CLIENT</strong>
-      <span>v1.0.0</span>
+    <div class="sidebar-bottom">
+      <div class="online-indicator"><i></i><span>Launcher ready</span></div>
+      <div class="sidebar-footer"><strong>DT CLIENT</strong><span>v1.1.0</span></div>
     </div>
   </aside>
 
   <main class="main-content">
-
     <header class="topbar">
-      <div class="launcher-status">
-        <span class="status-dot"></span>
-        Launcher
-      </div>
-
-      <button class="profile-button">
-        <span class="profile-icon">♙</span>
-        <span>Guest</span>
-        <span>⌄</span>
+      <div class="breadcrumb"><span>DT CLIENT</span><b>/</b><strong id="page-title">Home</strong></div>
+      <button class="profile-button" id="account-shortcut">
+        <span class="profile-icon">♙</span><span id="profile-name">Sign in</span><span class="chevron">⌄</span>
       </button>
     </header>
 
     <section class="home-screen" id="home">
-
-      <div class="hero">
-        <div class="hero-content">
-          <span class="edition-label">
-            MINECRAFT JAVA EDITION
-          </span>
-
-          <h1>Ready to play?</h1>
-
-          <p>Your Minecraft adventure starts here.</p>
-
-          <div class="hero-line"></div>
-        </div>
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <span class="edition-label"><i></i> MINECRAFT JAVA EDITION</span>
+        <h1>Your world.<br><em>Your adventure.</em></h1>
+        <p>Everything is ready. Your next adventure starts here.</p>
       </div>
-
-      <div class="launch-panel">
-
-        <div class="version-box">
-          <label for="game-version">GAME VERSION</label>
-
-          <div class="version-select">
-            <span class="grass-icon">▰</span>
-            <select id="game-version">
-              <option value="1.21.11">1.21.11</option>
-              <option value="1.21.10">1.21.10</option>
-              <option value="1.21.8">1.21.8</option>
-              <option value="1.20.1">1.20.1</option>
-            </select>
+      <div class="bottom-area">
+        <div class="launch-card">
+          <div class="launch-card-top">
+            <div><span class="eyebrow">YOUR GAME</span><h2>Java Edition</h2></div>
+            <div class="account-chip"><span class="chip-dot"></span><span id="account-chip-text">Not signed in</span></div>
+          </div>
+          <div class="launch-controls">
+            <div class="version-box">
+              <label for="game-version">VERSION</label>
+              <div class="select-wrap"><span class="grass-icon">▰</span><select id="game-version" disabled><option>Loading versions...</option></select></div>
+            </div>
+            <button class="play-button" id="play-button" disabled><span>▶</span> PLAY</button>
+          </div>
+          <div class="launch-footer">
+            <span class="launch-status-dot"></span>
+            <span id="launch-status">Connecting to Mojang version service...</span>
+            <span class="first-run-note">First launch downloads game files</span>
           </div>
         </div>
-
-        <button class="play-button" id="play-button">
-          <span>▶</span>
-          PLAY
-        </button>
-
-        <div class="launch-info">
-          <span class="info-icon">ⓘ</span>
-          <span id="launch-status">
-            Select a version to get started
-          </span>
-        </div>
-
+        <div class="home-meta"><span>OFFICIAL MINECRAFT FILES</span><span>•</span><span>BUILT FOR PVP</span></div>
       </div>
-    </section>
-
-    <section class="content-page" id="mods" hidden>
-      <h1>Mods</h1>
-      <p>Manage your Minecraft mods.</p>
     </section>
 
     <section class="content-page" id="accounts" hidden>
-      <h1>Accounts</h1>
-      <p>Manage your Minecraft accounts.</p>
+      <div class="page-heading"><span class="eyebrow">PROFILE</span><h1>Accounts</h1><p>Connect your official Microsoft account to play Minecraft Java Edition.</p></div>
+      <div class="settings-card account-card">
+        <div class="account-avatar">♙</div><div class="account-copy"><strong id="account-page-name">No account connected</strong><span id="account-page-detail">Sign in with the Microsoft account that owns Minecraft Java Edition.</span></div>
+        <button class="secondary-button" id="login-button">SIGN IN WITH MICROSOFT</button>
+      </div>
+      <p class="fine-print">DT CLIENT uses Microsoft's official sign-in flow. Never enter your Microsoft password inside DT CLIENT itself.</p>
     </section>
 
     <section class="content-page" id="settings" hidden>
-      <h1>Settings</h1>
-      <p>Customize your launcher.</p>
+      <div class="page-heading"><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Basic launcher information and game configuration.</p></div>
+      <div class="settings-card setting-row"><div><strong>Memory allocation</strong><span>Automatic safe limit based on your PC's RAM.</span></div><strong id="ram-info">Checking...</strong></div>
+      <div class="settings-card setting-row"><div><strong>Minecraft directory</strong><span>Game files, versions, libraries and saves.</span></div><button class="copy-button" id="copy-directory">COPY PATH</button></div>
+      <div class="settings-card setting-row"><div><strong>Game window</strong><span>Default launch resolution.</span></div><strong>1280 × 720</strong></div>
     </section>
 
     <section class="content-page" id="about" hidden>
-      <h1>About</h1>
-      <p>DT CLIENT — Minecraft PvP and Performance Launcher.</p>
+      <div class="page-heading"><span class="eyebrow">ABOUT THE CLIENT</span><h1>DT CLIENT</h1><p>A lightweight Minecraft Java launcher focused on a clean experience and PvP performance.</p></div>
+      <div class="settings-card setting-row"><div><strong>Launcher version</strong><span>Desktop application</span></div><strong>1.1.0</strong></div>
+      <div class="settings-card setting-row"><div><strong>Game support</strong><span>Official vanilla Java releases and snapshots</span></div><strong>Java Edition</strong></div>
     </section>
-
   </main>
 </div>
-
 <script src="renderer.js"></script>
 </body>
 </html>
