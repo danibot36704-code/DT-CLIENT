@@ -1,12 +1,61 @@
 const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
 const os = require("os");
+const fs = require("fs/promises");
+const { execFile } = require("child_process");
+const { promisify } = require("util");
+const execFileAsync = promisify(execFile);
 const { Client } = require("minecraft-launcher-core");
 const { Auth } = require("msmc");
 
 let mainWindow;
 let minecraftAccount = null;
 let activeGame = null;
+
+async function findJavaExecutable(directory) {
+  const entries = await fs.readdir(directory, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      const found = await findJavaExecutable(fullPath).catch(() => null);
+      if (found) return found;
+    } else if (entry.isFile() && entry.name.toLowerCase() === "java.exe") {
+      return fullPath;
+    }
+  }
+  return null;
+}
+
+async function ensureJavaRuntime(requiredMajor) {
+  if (process.platform !== "win32") {
+    return "java";
+  }
+  const major = requiredMajor === 16 ? 17 : (requiredMajor || 21);
+  const runtimeDir = path.join(app.getPath("userData"), "runtimes", "temurin-" + major);
+  const existing = await findJavaExecutable(runtimeDir).catch(() => null);
+  if (existing) return existing;
+
+  status("Downloading Java " + major + " runtime (one-time setup)...");
+  await fs.mkdir(runtimeDir, { recursive: true });
+  const arch = os.arch() === "arm64" ? "aarch64" : "x64";
+  const url = "https://api.adoptium.net/v3/binary/latest/" + major + "/ga/windows/" + arch + "/jre/hotspot/normal/eclipse";
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Java " + major + " download failed (HTTP " + response.status + ").");
+  const zipPath = path.join(app.getPath("userData"), "temurin-" + major + ".zip");
+  await fs.writeFile(zipPath, Buffer.from(await response.arrayBuffer()));
+  try {
+    await execFileAsync("powershell.exe", [
+      "-NoProfile", "-NonInteractive", "-Command",
+      "Expand-Archive -LiteralPath '" + zipPath.replace(/'/g, "''") +
+      "' -DestinationPath '" + runtimeDir.replace(/'/g, "''") + "' -Force"
+    ], { windowsHide: true, maxBuffer: 1024 * 1024 });
+  } finally {
+    await fs.rm(zipPath, { force: true });
+  }
+  const javaPath = await findJavaExecutable(runtimeDir);
+  if (!javaPath) throw new Error("Java runtime downloaded but java.exe was not found after extraction.");
+  return javaPath;
+}
 
 function status(message) {
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -72,6 +121,14 @@ ipcMain.handle("minecraft:launch", async (_event, data) => {
     const selected = manifest.versions.find(v => v.id === data.version);
     if (!selected) throw new Error("Selected version is not in Mojang's official manifest.");
 
+    const versionInfoResponse = await fetch(selected.url);
+    if (!versionInfoResponse.ok) throw new Error("Could not read Minecraft version requirements.");
+    const versionInfo = await versionInfoResponse.json();
+    const javaMajor = versionInfo.javaVersion && versionInfo.javaVersion.majorVersion
+      ? versionInfo.javaVersion.majorVersion
+      : (data.version.startsWith("1.20.5") || /^1\.21/.test(data.version) ? 21
+        : (/^1\.(18|19|20)\./.test(data.version) ? 17 : 8));
+    const javaPath = await ensureJavaRuntime(javaMajor);
     const totalRam = Math.floor(os.totalmem() / (1024 ** 3));
     const maxRam = Math.max(2, Math.min(4, totalRam - 3));
     const launcher = new Client();
@@ -87,6 +144,7 @@ ipcMain.handle("minecraft:launch", async (_event, data) => {
     const child = await launcher.launch({
       authorization: minecraftAccount.account.mclc(),
       root,
+      javaPath,
       version: { number: data.version, type: selected.type },
       memory: { min: "1G", max: maxRam + "G" },
       window: { width: 1280, height: 720, fullscreen: false }
