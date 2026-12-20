@@ -87,7 +87,7 @@ ipcMain.handle("minecraft:launch", async (_event, data) => {
     const child = await launcher.launch({
       authorization: minecraftAccount.account.mclc(),
       root,
-      version: { number: data.version, type: selected.type === "snapshot" ? "snapshot" : "release" },
+      version: { number: data.version, type: selected.type },
       memory: { min: "1G", max: maxRam + "G" },
       window: { width: 1280, height: 720, fullscreen: false }
     });
